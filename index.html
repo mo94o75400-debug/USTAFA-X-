@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#075e54">
+  <title>واتسابي — دردشة بسيطة</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app" aria-label="تطبيق واتسابي">
+    <aside class="sidebar" aria-label="المحادثات">
+      <header class="sidebar-header">
+        <div class="profile"><span class="avatar my-avatar">م</span><strong>واتسابي</strong></div>
+        <button id="newChat" class="icon-button" type="button" title="محادثة جديدة" aria-label="محادثة جديدة">＋</button>
+      </header>
+      <div class="search-wrap"><label class="sr-only" for="search">ابحث عن محادثة</label><input id="search" type="search" placeholder="ابحث عن محادثة أو شخص" autocomplete="off"></div>
+      <div class="filter-row"><button class="filter active" type="button">الكل</button><button class="filter" type="button">غير مقروءة</button><button class="filter" type="button">المفضلة</button></div>
+      <section id="contactList" class="contact-list" aria-label="قائمة المحادثات"></section>
+      <p class="sidebar-note">هذه نسخة تجريبية تحفظ رسائلك على هذا الجهاز فقط.</p>
+    </aside>
+
+    <section class="chat-panel" aria-label="المحادثة">
+      <div id="emptyState" class="empty-state">
+        <div class="big-chat-icon">☏</div>
+        <h1>دردش مع أصدقائك</h1>
+        <p>اختر شخصًا من القائمة لبدء محادثة.</p>
+        <small>الرسائل تجريبية ومحفوظة محليًا في متصفحك.</small>
+      </div>
+      <div id="activeChat" class="active-chat" hidden>
+        <header class="chat-header">
+          <div class="person-heading"><span id="chatAvatar" class="avatar"></span><div><strong id="chatName"></strong><small id="chatStatus"></small></div></div>
+          <button id="clearChat" class="icon-button" type="button" title="مسح المحادثة" aria-label="مسح المحادثة">⋮</button>
+        </header>
+        <div id="messages" class="messages" aria-live="polite"></div>
+        <form id="messageForm" class="message-form">
+          <label class="sr-only" for="messageInput">اكتب رسالة</label>
+          <input id="messageInput" type="text" placeholder="اكتب رسالة" maxlength="1000" autocomplete="off" required>
+          <button type="submit" aria-label="إرسال الرسالة">إرسال</button>
+        </form>
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
