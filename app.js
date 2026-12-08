@@ -1,114 +1,44 @@
-const starterContacts = [
-  { id: 'sara', name: 'سارة', letter: 'س', color: '#b784c7', status: 'متصلة الآن', messages: [{ text: 'أهلًا! كيف حالك؟', sent: false, time: '١٠:٣٠' }] },
-  { id: 'ahmed', name: 'أحمد', letter: 'أ', color: '#4d9d8a', status: 'آخر ظهور اليوم', messages: [{ text: 'نشوفك بكرة إن شاء الله', sent: false, time: '٩:١٥' }] },
-  { id: 'family', name: 'العائلة', letter: 'ع', color: '#d58a55', status: '٣ أعضاء', messages: [{ text: 'صباح الخير جميعًا ☀️', sent: false, time: '٨:٤٢' }] },
-  { id: 'noor', name: 'نور', letter: 'ن', color: '#668cc2', status: 'آخر ظهور أمس', messages: [] },
-  { id: 'youssef', name: 'يوسف', letter: 'ي', color: '#a27b54', status: 'متصل الآن', messages: [] }
-];
+const DB_KEY='mustafa-x-db-v1';
+const ONE_WEEK=7*24*60*60*1000;
+const starter={photo:'',selected:null,theme:{accent:'#18dcb5',wallpaper:'stars',font:'system'},contacts:[{id:'mustafa',name:'Mustafa',letter:'م',status:'مالك التطبيق',messages:[{text:'أهلاً بك! أنا مصطفى. يسعدني التواصل معك.',sent:false,expiresAt:Date.now()+ONE_WEEK,time:'الآن'}]}],requests:[],messages:[]};
+let db;try{db=JSON.parse(localStorage.getItem(DB_KEY))||starter}catch{db=starter}
+if(!db.theme)db.theme={accent:'#18dcb5',wallpaper:'stars',font:'system'};
 
-const storageKey = 'wattsabi-demo-state-v1';
-let contacts;
-try {
-  const saved = JSON.parse(localStorage.getItem(storageKey));
-  contacts = Array.isArray(saved) ? saved : starterContacts;
-} catch {
-  contacts = starterContacts;
-}
-let selectedId = null;
+const qs=(s)=>document.querySelector(s);
+const welcome=qs('#welcome'),app=qs('#app'),empty=qs('#emptyState'),chat=qs('#activeChat'),list=qs('#contactList'),search=qs('#search'),messages=qs('#messages');
 
-const list = document.querySelector('#contactList');
-const search = document.querySelector('#search');
-const emptyState = document.querySelector('#emptyState');
-const activeChat = document.querySelector('#activeChat');
-const messagesEl = document.querySelector('#messages');
-const form = document.querySelector('#messageForm');
-const input = document.querySelector('#messageInput');
+function save(){localStorage.setItem(DB_KEY,JSON.stringify(db));}
+function cleanExpired(){db.contacts.forEach(c=>c.messages=c.messages.filter(m=>m.expiresAt>Date.now()));save();}
+function applyTheme(){document.documentElement.style.setProperty('--accent',db.theme.accent);document.body.dataset.wallpaper=db.theme.wallpaper;document.body.dataset.font=db.theme.font;if(db.photo)qs('#ownerPhoto').src=db.photo;}
+function currentTime(){return new Intl.DateTimeFormat('ar',{hour:'2-digit',minute:'2-digit'}).format(new Date());}
 
-function save() {
-  localStorage.setItem(storageKey, JSON.stringify(contacts));
+function renderContacts(){
+ const term=search.value.trim().toLowerCase();list.replaceChildren();
+ db.contacts.filter(c=>c.name.toLowerCase().includes(term)).forEach(c=>{
+  const b=document.createElement('button');b.className='contact'+(db.selected===c.id?' selected':'');b.type='button';
+  b.innerHTML=`<span class="avatar" style="--avatar-color:${c.id==='mustafa'?db.theme.accent:'#7354a8'}">${c.letter}</span><span class="contact-details"><strong>${escapeHtml(c.name)}</strong><small>${escapeHtml(c.messages.at(-1)?.text||'ابدأ المحادثة')}</small></span>`;
+  b.onclick=()=>openChat(c.id);list.append(b);
+ });
 }
-function selectedContact() {
-  return contacts.find(contact => contact.id === selectedId);
-}
-function lastMessage(contact) {
-  return contact.messages.at(-1)?.text || 'ابدأ محادثة جديدة';
-}
-function renderContacts() {
-  const term = search.value.trim().toLocaleLowerCase('ar');
-  const shown = contacts.filter(contact => contact.name.toLocaleLowerCase('ar').includes(term));
-  list.replaceChildren();
-  if (!shown.length) {
-    const message = document.createElement('p');
-    message.className = 'no-results';
-    message.textContent = 'لا توجد نتائج.';
-    list.append(message);
-    return;
-  }
-  shown.forEach(contact => {
-    const button = document.createElement('button');
-    button.className = `contact${contact.id === selectedId ? ' selected' : ''}`;
-    button.type = 'button';
-    button.setAttribute('aria-label', `افتح محادثة ${contact.name}`);
-    const avatar = document.createElement('span');
-    avatar.className = 'avatar'; avatar.style.backgroundColor = contact.color; avatar.textContent = contact.letter;
-    const details = document.createElement('span'); details.className = 'contact-details';
-    const name = document.createElement('strong'); name.textContent = contact.name;
-    const preview = document.createElement('small'); preview.textContent = lastMessage(contact);
-    details.append(name, preview);
-    const time = document.createElement('small'); time.className = 'contact-time'; time.textContent = contact.messages.at(-1)?.time || '';
-    button.append(avatar, details, time);
-    button.addEventListener('click', () => openChat(contact.id));
-    list.append(button);
-  });
-}
-function renderMessages() {
-  const contact = selectedContact();
-  if (!contact) return;
-  messagesEl.replaceChildren();
-  contact.messages.forEach(message => {
-    const row = document.createElement('div'); row.className = `message-row ${message.sent ? 'sent' : 'received'}`;
-    const bubble = document.createElement('div'); bubble.className = 'bubble';
-    const text = document.createElement('span'); text.textContent = message.text;
-    const time = document.createElement('small'); time.textContent = `${message.time}${message.sent ? '  ✓✓' : ''}`;
-    bubble.append(text, time); row.append(bubble); messagesEl.append(row);
-  });
-  messagesEl.scrollTop = messagesEl.scrollHeight;
-}
-function openChat(id) {
-  selectedId = id;
-  const contact = selectedContact();
-  if (!contact) return;
-  emptyState.hidden = true;
-  activeChat.hidden = false;
-  document.querySelector('#chatAvatar').textContent = contact.letter;
-  document.querySelector('#chatAvatar').style.backgroundColor = contact.color;
-  document.querySelector('#chatName').textContent = contact.name;
-  document.querySelector('#chatStatus').textContent = contact.status;
-  renderContacts(); renderMessages(); input.focus();
-}
-function currentTime() {
-  return new Intl.DateTimeFormat('ar', { hour: '2-digit', minute: '2-digit' }).format(new Date());
-}
-search.addEventListener('input', renderContacts);
-form.addEventListener('submit', event => {
-  event.preventDefault();
-  const text = input.value.trim();
-  const contact = selectedContact();
-  if (!text || !contact) return;
-  contact.messages.push({ text, sent: true, time: currentTime() });
-  save(); input.value = ''; renderMessages(); renderContacts(); input.focus();
-});
-document.querySelector('#newChat').addEventListener('click', () => {
-  const name = prompt('اكتب اسم الشخص:');
-  if (!name?.trim()) return;
-  const cleanName = name.trim();
-  const id = `contact-${Date.now()}`;
-  contacts.unshift({ id, name: cleanName, letter: [...cleanName][0], color: '#218c7a', status: 'محادثة جديدة', messages: [] });
-  save(); renderContacts(); openChat(id);
-});
-document.querySelector('#clearChat').addEventListener('click', () => {
-  const contact = selectedContact();
-  if (!contact || !confirm(`هل تريد مسح محادثة ${contact.name}؟`)) return;
-  contact.messages = []; save(); renderMessages(); renderContacts();
-});
-renderContacts();
+function escapeHtml(value){const d=document.createElement('div');d.textContent=value;return d.innerHTML;}
+function openChat(id){db.selected=id;const c=db.contacts.find(x=>x.id===id);if(!c)return;empty.hidden=true;chat.hidden=false;qs('#chatAvatar').textContent=c.letter;qs('#chatName').textContent=c.name;qs('#chatStatus').textContent=c.status;renderContacts();renderMessages();}
+function renderMessages(){const c=db.contacts.find(x=>x.id===db.selected);if(!c)return;cleanExpired();messages.replaceChildren();c.messages.forEach(m=>{const row=document.createElement('div');row.className='message-row '+(m.sent?'sent':'received');const b=document.createElement('div');b.className='bubble';b.innerHTML=`<span>${escapeHtml(m.text)}</span><small>${m.time} · ٧ أيام</small>`;row.append(b);messages.append(row)});messages.scrollTop=messages.scrollHeight}
+
+qs('#startButton').onclick=()=>{welcome.hidden=true;app.hidden=false;applyTheme();renderContacts();};
+qs('#photoInput').onchange=(e)=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{db.photo=reader.result;save();applyTheme();};reader.readAsDataURL(file);};
+search.oninput=renderContacts;
+qs('#messageForm').onsubmit=(e)=>{e.preventDefault();const input=qs('#messageInput'),text=input.value.trim(),c=db.contacts.find(x=>x.id===db.selected);if(!text||!c)return;c.messages.push({text,sent:true,expiresAt:Date.now()+ONE_WEEK,time:currentTime()});save();input.value='';renderMessages();renderContacts();};
+qs('#backButton').onclick=()=>{chat.hidden=true;empty.hidden=false;db.selected=null;save();renderContacts();};
+
+qs('#requestAccess').onclick=()=>{
+ const name=prompt('اسمك الكامل:');const phone=prompt('رقم هاتفك (اختياري وبموافقتك):');if(!name?.trim())return;
+ const request={id:'req-'+Date.now(),name:name.trim(),phone:(phone||'لم يحدد').trim(),time:currentTime(),approved:false};db.requests.unshift(request);save();alert('تم إرسال طلبك إلى لوحة إدارة مصطفى. لن تظهر محادثتك حتى الموافقة عليه.');renderRequests();
+};
+
+function renderRequests(){const box=qs('#requestList');box.replaceChildren();if(!db.requests.length){box.innerHTML='<p class="empty-request">لا توجد طلبات حاليًا.</p>';return}db.requests.forEach(r=>{const item=document.createElement('div');item.className='request-item';item.innerHTML=`<div><strong>${escapeHtml(r.name)}</strong><small>${escapeHtml(r.phone)} · ${r.time}</small></div>`;const action=document.createElement('button');action.textContent=r.approved?'مقبول':'قبول';action.disabled=r.approved;action.onclick=()=>{r.approved=true;db.contacts.push({id:r.id,name:r.name,letter:[...r.name][0],status:'طلب مقبول',messages:[]});save();renderRequests();renderContacts();};item.append(action);box.append(item)});}
+qs('#adminButton').onclick=()=>{renderRequests();qs('#adminDialog').showModal();};
+qs('#themeButton').onclick=()=>{qs('#accentInput').value=db.theme.accent;qs('#wallpaperInput').value=db.theme.wallpaper;qs('#fontInput').value=db.theme.font;qs('#themeDialog').showModal();};
+qs('#themeDialog').addEventListener('close',()=>{if(qs('#themeDialog').returnValue==='save'){db.theme={accent:qs('#accentInput').value,wallpaper:qs('#wallpaperInput').value,font:qs('#fontInput').value};save();applyTheme();renderContacts();}});
+
+applyTheme();cleanExpired();renderContacts();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));

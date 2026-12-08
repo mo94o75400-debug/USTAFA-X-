@@ -2,45 +2,88 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#075e54">
-  <title>واتسابي — دردشة بسيطة</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1714">
+  <title>Mustafa X</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main class="app" aria-label="تطبيق واتسابي">
-    <aside class="sidebar" aria-label="المحادثات">
+  <div id="welcome" class="welcome">
+    <div class="stars"></div>
+    <section class="welcome-card">
+      <div class="brand-mark">✦</div>
+      <img id="ownerPhoto" class="owner-photo" src="icon.svg" alt="صورة مصطفى">
+      <h1>MUSTAFA X</h1>
+      <p class="welcome-copy">مرحبًا بك في مستقبلك الخاص للدردشة والتواصل الآمن.</p>
+      <div class="feature-pills">
+        <span>خصوصية 7 أيام</span><span>تصميم متغير</span><span>لوحة إدارة</span>
+      </div>
+      <button id="startButton" class="primary-button">ابدأ التواصل</button>
+      <label class="upload-link">تغيير صورة مصطفى
+        <input id="photoInput" type="file" accept="image/*">
+      </label>
+    </section>
+  </div>
+
+  <main id="app" class="app" hidden>
+    <aside class="sidebar">
       <header class="sidebar-header">
-        <div class="profile"><span class="avatar my-avatar">م</span><strong>واتسابي</strong></div>
-        <button id="newChat" class="icon-button" type="button" title="محادثة جديدة" aria-label="محادثة جديدة">＋</button>
+        <button id="themeButton" class="icon-button" title="تخصيص الشكل" aria-label="تخصيص الشكل">◐</button>
+        <div class="profile"><span class="mini-mark">✦</span><strong>Mustafa X</strong></div>
+        <button id="adminButton" class="icon-button" title="لوحة الإدارة" aria-label="لوحة الإدارة">⚙</button>
       </header>
-      <div class="search-wrap"><label class="sr-only" for="search">ابحث عن محادثة</label><input id="search" type="search" placeholder="ابحث عن محادثة أو شخص" autocomplete="off"></div>
-      <div class="filter-row"><button class="filter active" type="button">الكل</button><button class="filter" type="button">غير مقروءة</button><button class="filter" type="button">المفضلة</button></div>
-      <section id="contactList" class="contact-list" aria-label="قائمة المحادثات"></section>
-      <p class="sidebar-note">هذه نسخة تجريبية تحفظ رسائلك على هذا الجهاز فقط.</p>
+      <div class="search-wrap"><input id="search" type="search" placeholder="ابحث عن محادثة" aria-label="البحث"></div>
+      <section id="contactList" class="contact-list"></section>
+      <button id="requestAccess" class="request-button">طلب التواصل مع مصطفى</button>
     </aside>
 
-    <section class="chat-panel" aria-label="المحادثة">
+    <section class="chat-panel">
       <div id="emptyState" class="empty-state">
-        <div class="big-chat-icon">☏</div>
-        <h1>دردش مع أصدقائك</h1>
-        <p>اختر شخصًا من القائمة لبدء محادثة.</p>
-        <small>الرسائل تجريبية ومحفوظة محليًا في متصفحك.</small>
+        <div class="big-mark">✦</div>
+        <h2>Mustafa X</h2>
+        <p>اختر محادثة أو أرسل طلبًا لإدارة التطبيق.</p>
       </div>
       <div id="activeChat" class="active-chat" hidden>
         <header class="chat-header">
+          <button id="backButton" class="icon-button mobile-only" aria-label="رجوع">›</button>
           <div class="person-heading"><span id="chatAvatar" class="avatar"></span><div><strong id="chatName"></strong><small id="chatStatus"></small></div></div>
-          <button id="clearChat" class="icon-button" type="button" title="مسح المحادثة" aria-label="مسح المحادثة">⋮</button>
         </header>
         <div id="messages" class="messages" aria-live="polite"></div>
         <form id="messageForm" class="message-form">
-          <label class="sr-only" for="messageInput">اكتب رسالة</label>
-          <input id="messageInput" type="text" placeholder="اكتب رسالة" maxlength="1000" autocomplete="off" required>
-          <button type="submit" aria-label="إرسال الرسالة">إرسال</button>
+          <input id="messageInput" type="text" placeholder="اكتب رسالة" maxlength="1000" autocomplete="off">
+          <button type="submit" aria-label="إرسال">➤</button>
         </form>
       </div>
     </section>
   </main>
+
+  <dialog id="themeDialog">
+    <form method="dialog">
+      <h2>تخصيص التطبيق</h2>
+      <label>اللون الأساسي <input id="accentInput" type="color" value="#18dcb5"></label>
+      <label>الخلفية
+        <select id="wallpaperInput">
+          <option value="stars">نجوم داكنة</option><option value="violet">بنفسجي</option><option value="city">ليلي</option>
+        </select>
+      </label>
+      <label>نوع الخط
+        <select id="fontInput"><option value="system">افتراضي</option><option value="tahoma">Tahoma</option><option value="cairo">Cairo</option></select>
+      </label>
+      <button class="primary-button" value="save">حفظ</button>
+    </form>
+  </dialog>
+
+  <dialog id="adminDialog">
+    <form method="dialog">
+      <h2>لوحة الإدارة</h2>
+      <p class="admin-owner">مسؤول التطبيق: مصطفى — Mustafa X</p>
+      <div id="requestList" class="request-list"></div>
+      <button class="primary-button" value="close">إغلاق</button>
+    </form>
+  </dialog>
+
   <script src="app.js"></script>
 </body>
 </html>
